@@ -1,0 +1,274 @@
+:root {
+  /* Shared accents */
+  --accent: #FDC500;          /* Yellow */
+  --accent-2: #FFE066;        /* Softer yellow */
+  --accent-rgb: 253,197,0;    /* For rgba fills */
+  --danger: #ff4d4d;
+}
+
+/* ULTRA-DARK: all surfaces black/near-black */
+:root[data-theme="dark"] {
+  --bg: #000000;          /* page background (pure black) */
+  --panel: #0a0a0a;       /* cards/nav/forms background */
+  --panel-2: #0a0a0a;     /* secondary surfaces - keep same for uniform black */
+  --text: #eef2f6;        /* high-contrast text */
+  --muted: #9aa6b2;       /* subdued text */
+  --border: #151515;      /* very subtle separators */
+
+  /* Candlesticks */
+  --candle-up: #FDC500;   /* yellow up candles */
+  --candle-down: #2f2f2f; /* dark gray down candles */
+}
+
+/* Force key components to black surfaces in dark mode */
+:root[data-theme="dark"] .app-navbar,
+:root[data-theme="dark"] .app-card,
+:root[data-theme="dark"] .app-subcard,
+:root[data-theme="dark"] .chart-wrap,
+:root[data-theme="dark"] .candle-container,
+:root[data-theme="dark"] .toast-container .toast,
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] .dropdown-menu,
+:root[data-theme="dark"] .table,
+:root[data-theme="dark"] body {
+  background: var(--panel) !important;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Optional: remove stripe tint so table rows look uniformly black */
+:root[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background: var(--panel) !important;
+}
+
+/* Keep inputs crisp in dark mode */
+:root[data-theme="dark"] .form-control:focus,
+:root[data-theme="dark"] .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .15rem rgba(var(--accent-rgb), .15);
+}
+
+/* Keep badge and button tones aligned to black+yellow */
+:root[data-theme="dark"] .badge.bg-success { background-color: var(--accent) !important; color: #111; }
+:root[data-theme="dark"] .badge.bg-secondary { background-color: #30343a !important; color: var(--text); }
+:root[data-theme="dark"] .badge.bg-danger { background-color: var(--danger) !important; color: #111; }
+
+/* LIGHT: clean light with yellow accent */
+:root[data-theme="light"] {
+  --bg: #f7f9fc;
+  --panel: #ffffff;
+  --panel-2: #f1f4f8;
+  --text: #111418;
+  --muted: #5c6b7f;
+  --border: #e5e9f0;
+
+  /* Candlestick palette */
+  --candle-up: #d4a900;       /* darker yellow for contrast */
+  --candle-down: #e03131;     /* red */
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans";
+}
+
+/* NAVBAR */
+.app-navbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.brand-badge {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #111; font-weight: 800;
+}
+
+/* CARDS */
+.app-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.app-card .card-header {
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.app-subcard {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* FORMS */
+.form-control, .form-select {
+  background: var(--panel-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+.form-control:focus, .form-select:focus {
+  background: var(--panel-2);
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .15rem rgba(var(--accent-rgb), .15);
+}
+.form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* TABLES */
+.table { color: var(--text); }
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background: rgba(255,255,255,0.04);
+}
+.table > :not(caption) > * > * { border-color: var(--border); }
+
+/* BUTTONS */
+.btn-primary {
+  background: var(--accent);
+  color: #111;
+  border: none;
+}
+.btn-primary:hover { filter: brightness(0.95); }
+.btn-outline-primary { color: var(--accent); border-color: var(--accent); }
+.btn-outline-primary:hover { background: var(--accent); color: #111; }
+.btn-outline-secondary { color: var(--text); border-color: var(--border); }
+.btn-outline-secondary:hover { background: var(--panel-2); }
+
+/* BADGES & STATUS DOTS */
+.badge.bg-success { background-color: var(--accent) !important; color: #111; }
+.badge.bg-secondary { background-color: #8a93a3 !important; color: var(--text); }
+.badge.bg-danger { background-color: var(--danger) !important; color: #111; }
+
+.status-group { display:flex; gap:10px; align-items:center; color: var(--muted); }
+.status-dot {
+  width:10px; height:10px; border-radius:50%;
+  display:inline-block; margin-right:4px; background:#7a8699;
+}
+.status-ok { background: var(--accent) !important; }
+.status-bad { background: var(--danger) !important; }
+
+/* QUOTES */
+.quote-panel .price-big { font-size: 2.2rem; font-weight: 800; }
+.price-sub { color: var(--muted); }
+
+/* CHART CONTAINERS */
+.chart-wrap {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+}
+.candle-container { width:100%; height:360px; }
+
+/* TOASTS */
+.toast-container .toast {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* HR, LINKS */
+hr { border-top: 1px solid var(--border); }
+a, a:hover { color: var(--accent); }
+.form-text { color: var(--muted); }
+
+/* ===== Bootstrap variable hints (help some components) ===== */
+:root[data-theme="dark"]{
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--border);
+  --bs-primary: var(--accent);
+  --bs-link-color: var(--accent);
+  --bs-card-bg: var(--panel);
+  --bs-card-color: var(--text);
+}
+
+/* ===== Force text color in dark where Bootstrap uses defaults ===== */
+:root[data-theme="dark"] h1, 
+:root[data-theme="dark"] h2, 
+:root[data-theme="dark"] h3, 
+:root[data-theme="dark"] h4, 
+:root[data-theme="dark"] h5, 
+:root[data-theme="dark"] h6,
+:root[data-theme="dark"] .card-header,
+:root[data-theme="dark"] .form-label,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] .navbar-brand,
+:root[data-theme="dark"] .navbar-text,
+:root[data-theme="dark"] .table thead th,
+:root[data-theme="dark"] .table thead td {
+  color: var(--text) !important;
+}
+
+/* Placeholder color in inputs (avoid faint gray) */
+:root[data-theme="dark"] ::placeholder { color: var(--muted) !important; }
+
+/* ===== Tables (kill white stripes/headers) ===== */
+:root[data-theme="dark"] .table,
+:root[data-theme="dark"] .table > :not(caption) > * > * {
+  background-color: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .table thead th,
+:root[data-theme="dark"] .table thead td {
+  background-color: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: #0d0d0d !important; /* subtle, no white */
+  color: var(--text) !important;
+}
+:root[data-theme="dark"] .table-hover > tbody > tr:hover > * {
+  background-color: #121212 !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"] .table caption { color: var(--muted) !important; }
+
+/* ===== Buttons (make outline-primary yellow, not blue) ===== */
+:root[data-theme="dark"] .btn-outline-primary {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme="dark"] .btn-outline-primary:hover,
+:root[data-theme="dark"] .btn-outline-primary:focus {
+  background: var(--accent) !important;
+  color: #111 !important;
+  box-shadow: 0 0 0 .15rem rgba(var(--accent-rgb), .2) !important;
+}
+
+/* Inputs & selects (text and option colors) */
+:root[data-theme="dark"] .form-control, 
+:root[data-theme="dark"] .form-select {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] .form-select option {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+}
+
+/* Card headers (ensure readable) */
+:root[data-theme="dark"] .app-card .card-header {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+/* Toasts (no gray) */
+:root[data-theme="dark"] .toast-container .toast {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* Horizontal rule */
+:root[data-theme="dark"] hr { border-top: 1px solid var(--border) !important; }

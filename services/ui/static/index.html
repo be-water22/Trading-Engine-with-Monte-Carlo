@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Atlas Trading Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Inter font and icons -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap first -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Your theme overrides LAST -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Chart libs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+  <!-- Lightweight Charts for finance-grade candlesticks -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <!-- Topbar -->
+  <nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-badge">AT</div>
+        <span class="navbar-brand mb-0 h1 fw-semibold">Atlas Trading Engine</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <div class="status-group">
+          <span class="status-dot" id="st-md"></span> MD
+          <span class="status-dot" id="st-pr"></span> Pricing
+          <span class="status-dot" id="st-om"></span> OMS
+          <span class="status-dot" id="st-bt"></span> Backtester
+        </div>
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input theme-toggle" type="checkbox" id="themeToggle">
+          <label class="form-check-label small" for="themeToggle">Dark</label>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xxl py-3">
+    <div class="row g-3">
+      <!-- Left: Live + Trading -->
+      <div class="col-12 col-xl-8">
+        <!-- Live Market Panel -->
+        <div class="card app-card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="h6 m-0">Live Market</div>
+            <div class="d-flex gap-2 align-items-center">
+              <select id="chartSymbol" class="form-select form-select-sm w-auto"></select>
+              <button id="wsConnectBtn" class="btn btn-sm btn-success">Connect</button>
+              <button id="wsDisconnectBtn" class="btn btn-sm btn-outline-danger">Disconnect</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-lg-8">
+                <div class="chart-wrap">
+                  <div id="candleContainer" class="candle-container"></div>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="quote-panel">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="h5 m-0" id="quoteSymbol">—</div>
+                    <span class="badge rounded-pill bg-secondary" id="wsStatus">Disconnected</span>
+                  </div>
+                  <div class="price-big" id="quotePrice">—</div>
+                  <div class="price-sub">
+                    <span id="quoteChange">—</span> <span id="quotePct">—</span>
+                  </div>
+                  <hr>
+                  <div>
+                    <div class="small text-muted mb-1">Subscribe Symbols</div>
+                    <select id="wsSymbols" class="form-select form-select-sm" multiple size="6"></select>
+                    <div class="form-text">Ctrl/Cmd + Click to multi-select; empty = all</div>
+                  </div>
+                  <hr>
+                  <div class="small text-muted">Last 60s realized vol: <span id="quoteVol">—</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trading Panel -->
+        <div class="card app-card mt-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="h6 m-0">Trading</div>
+            <button id="refreshPos" class="btn btn-sm btn-outline-secondary">Refresh</button>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="card app-subcard">
+                  <div class="card-body">
+                    <div class="mb-2">
+                      <label class="form-label small">Symbol</label>
+                      <select id="ordSymbol" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Side</label>
+                      <select id="ordSide" class="form-select form-select-sm">
+                        <option>BUY</option><option>SELL</option>
+                      </select>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Quantity</label>
+                      <input id="ordQty" type="number" class="form-control form-control-sm" value="10" min="1">
+                    </div>
+                    <button id="ordSubmit" class="btn btn-primary w-100 btn-sm">Submit Market Order</button>
+                    <div id="ordMsg" class="mt-2 small text-muted"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <div class="card app-subcard">
+                      <div class="card-header py-2 small text-muted">Positions</div>
+                      <div class="card-body p-0">
+                        <table class="table table-sm table-striped m-0" id="posTable">
+                          <thead><tr><th>Symbol</th><th>Net Qty</th><th>Avg Price</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="card app-subcard">
+                      <div class="card-header py-2 small text-muted">Recent Orders</div>
+                      <div class="card-body p-0">
+                        <table class="table table-sm table-striped m-0" id="ordTable">
+                          <thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th></tr></thead>
+                          <tbody></tbody>
+                        </table>
+                        <div class="p-2">
+                          <button id="refreshOrd" class="btn btn-sm btn-outline-secondary">Refresh Orders</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div> <!-- row -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Pricing + Backtest -->
+      <div class="col-12 col-xl-4">
+        <!-- Pricing -->
+        <div class="card app-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="h6 m-0">Option Pricing</div>
+            <span class="small text-muted">Monte Carlo / LSM</span>
+          </div>
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">European</div>
+            <div class="row g-2">
+              <div class="col-4"><input id="euS0" class="form-control form-control-sm" value="100" placeholder="S0"></div>
+              <div class="col-4"><input id="euK" class="form-control form-control-sm" value="100" placeholder="K"></div>
+              <div class="col-4"><input id="euT" class="form-control form-control-sm" value="1" placeholder="T"></div>
+              <div class="col-4"><input id="eur" class="form-control form-control-sm" value="0.01" placeholder="r"></div>
+              <div class="col-4"><input id="eus" class="form-control form-control-sm" value="0.2" placeholder="σ"></div>
+              <div class="col-4">
+                <select id="euType" class="form-select form-select-sm">
+                  <option>CALL</option><option>PUT</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-6"><input id="euN" class="form-control form-control-sm" value="50000" placeholder="Paths"></div>
+              <div class="col-6"><input id="euSteps" class="form-control form-control-sm" value="50" placeholder="Steps"></div>
+            </div>
+            <button id="euBtn" class="btn btn-outline-primary btn-sm mt-2 w-100">Price European</button>
+            <div id="euRes" class="small mt-2"></div>
+
+            <hr>
+
+            <div class="mb-2 fw-semibold">Asian (Arithmetic, CV)</div>
+            <div class="row g-2">
+              <div class="col-4"><input id="asS0" class="form-control form-control-sm" value="100" placeholder="S0"></div>
+              <div class="col-4"><input id="asK" class="form-control form-control-sm" value="100" placeholder="K"></div>
+              <div class="col-4"><input id="asT" class="form-control form-control-sm" value="1" placeholder="T"></div>
+              <div class="col-4"><input id="asr" class="form-control form-control-sm" value="0.01" placeholder="r"></div>
+              <div class="col-4"><input id="ass" class="form-control form-control-sm" value="0.2" placeholder="σ"></div>
+              <div class="col-4">
+                <select id="asType" class="form-select form-select-sm">
+                  <option>CALL</option><option>PUT</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-6"><input id="asN" class="form-control form-control-sm" value="50000" placeholder="Paths"></div>
+              <div class="col-6"><input id="asSteps" class="form-control form-control-sm" value="50" placeholder="Steps"></div>
+            </div>
+            <button id="asBtn" class="btn btn-outline-primary btn-sm mt-2 w-100">Price Asian</button>
+            <div id="asRes" class="small mt-2"></div>
+
+            <hr>
+
+            <div class="mb-2 fw-semibold">American Put (LSM)</div>
+            <div class="row g-2">
+              <div class="col-4"><input id="amS0" class="form-control form-control-sm" value="100" placeholder="S0"></div>
+              <div class="col-4"><input id="amK" class="form-control form-control-sm" value="100" placeholder="K"></div>
+              <div class="col-4"><input id="amT" class="form-control form-control-sm" value="1" placeholder="T"></div>
+              <div class="col-4"><input id="amr" class="form-control form-control-sm" value="0.01" placeholder="r"></div>
+              <div class="col-4"><input id="ams" class="form-control form-control-sm" value="0.2" placeholder="σ"></div>
+              <div class="col-4"><input id="amN" class="form-control form-control-sm" value="50000" placeholder="Paths"></div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-6"><input id="amSteps" class="form-control form-control-sm" value="50" placeholder="Steps"></div>
+              <div class="col-6"><input id="amDeg" class="form-control form-control-sm" value="3" placeholder="Basis deg"></div>
+            </div>
+            <button id="amBtn" class="btn btn-outline-primary btn-sm mt-2 w-100">Price American</button>
+            <div id="amRes" class="small mt-2"></div>
+
+            <hr>
+
+            <div class="mb-2 fw-semibold">Barrier</div>
+            <div class="row g-2">
+              <div class="col-4"><input id="baS0" class="form-control form-control-sm" value="100" placeholder="S0"></div>
+              <div class="col-4"><input id="baK" class="form-control form-control-sm" value="100" placeholder="K"></div>
+              <div class="col-4"><input id="baT" class="form-control form-control-sm" value="1" placeholder="T"></div>
+              <div class="col-4"><input id="bar" class="form-control form-control-sm" value="0.01" placeholder="r"></div>
+              <div class="col-4"><input id="bas" class="form-control form-control-sm" value="0.2" placeholder="σ"></div>
+              <div class="col-4">
+                <select id="baType" class="form-select form-select-sm"><option>CALL</option><option>PUT</option></select>
+              </div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-4"><input id="baB" class="form-control form-control-sm" value="90" placeholder="Barrier"></div>
+              <div class="col-4">
+                <select id="baKind" class="form-select form-select-sm"><option>DO</option><option>DI</option><option>UO</option><option>UI</option></select>
+              </div>
+              <div class="col-4"><input id="baN" class="form-control form-control-sm" value="50000" placeholder="Paths"></div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-12"><input id="baSteps" class="form-control form-control-sm" value="100" placeholder="Steps"></div>
+            </div>
+            <button id="baBtn" class="btn btn-outline-primary btn-sm mt-2 w-100">Price Barrier</button>
+            <div id="baRes" class="small mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Backtest -->
+        <div class="card app-card mt-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="h6 m-0">Backtest (MA Crossover)</div>
+            <button id="btRefresh" class="btn btn-sm btn-outline-secondary">Refresh</button>
+          </div>
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-6"><input id="btSymbol" class="form-control form-control-sm" value="AAPL" placeholder="Symbol"></div>
+              <div class="col-6"><input id="btBars" class="form-control form-control-sm" value="500" placeholder="Bars"></div>
+              <div class="col-4"><input id="btS0" class="form-control form-control-sm" value="100" placeholder="S0"></div>
+              <div class="col-4"><input id="btMu" class="form-control form-control-sm" value="0.05" placeholder="μ"></div>
+              <div class="col-4"><input id="btSigma" class="form-control form-control-sm" value="0.2" placeholder="σ"></div>
+              <div class="col-4"><input id="btShort" class="form-control form-control-sm" value="20" placeholder="Short"></div>
+              <div class="col-4"><input id="btLong" class="form-control form-control-sm" value="50" placeholder="Long"></div>
+              <div class="col-4"><input id="btUnits" class="form-control form-control-sm" value="10" placeholder="Units"></div>
+            </div>
+            <button id="btRun" class="btn btn-primary btn-sm w-100 mt-2">Run Backtest</button>
+            <div id="btMsg" class="small mt-2"></div>
+            <div class="chart-wrap mt-3">
+              <canvas id="btChart" height="110"></canvas>
+            </div>
+            <div id="btMetrics" class="mt-2"></div>
+            <div class="table-responsive mt-2" style="max-height: 200px;">
+              <table class="table table-sm table-striped m-0" id="btTable">
+                <thead><tr><th>Time</th><th>Symbol</th><th>Return</th><th>Sharpe</th><th>CAGR</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div> <!-- Right -->
+    </div>
+  </main>
+
+  <div id="toast" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
